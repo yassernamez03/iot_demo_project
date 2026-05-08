@@ -90,50 +90,17 @@
                 "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
             },
             "themeState": {
-                "base-color": {
-                    "default": "#0094CE",
-                    "value": "#0094CE",
-                    "edited": false
-                },
-                "page-titlebar-backgroundColor": {
-                    "value": "#0094CE",
-                    "edited": false
-                },
-                "page-backgroundColor": {
-                    "value": "#fafafa",
-                    "edited": false
-                },
-                "page-sidebar-backgroundColor": {
-                    "value": "#ffffff",
-                    "edited": false
-                },
-                "group-textColor": {
-                    "value": "#1bbfff",
-                    "edited": false
-                },
-                "group-borderColor": {
-                    "value": "#ffffff",
-                    "edited": false
-                },
-                "group-backgroundColor": {
-                    "value": "#ffffff",
-                    "edited": false
-                },
-                "widget-textColor": {
-                    "value": "#111111",
-                    "edited": false
-                },
-                "widget-backgroundColor": {
-                    "value": "#0094ce",
-                    "edited": false
-                },
-                "widget-borderColor": {
-                    "value": "#ffffff",
-                    "edited": false
-                },
-                "base-font": {
-                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
-                }
+                "base-color": { "default": "#0094CE", "value": "#0094CE", "edited": false },
+                "page-titlebar-backgroundColor": { "value": "#0094CE", "edited": false },
+                "page-backgroundColor": { "value": "#fafafa", "edited": false },
+                "page-sidebar-backgroundColor": { "value": "#ffffff", "edited": false },
+                "group-textColor": { "value": "#1bbfff", "edited": false },
+                "group-borderColor": { "value": "#ffffff", "edited": false },
+                "group-backgroundColor": { "value": "#ffffff", "edited": false },
+                "widget-textColor": { "value": "#111111", "edited": false },
+                "widget-backgroundColor": { "value": "#0094ce", "edited": false },
+                "widget-borderColor": { "value": "#ffffff", "edited": false },
+                "base-font": { "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif" }
             },
             "angularTheme": {
                 "primary": "indigo",
@@ -150,18 +117,11 @@
             "lockMenu": "false",
             "allowTempTheme": "true",
             "dateFormat": "DD/MM/YYYY",
-            "sizes": {
-                "sx": 48,
-                "sy": 48,
-                "gx": 6,
-                "gy": 6,
-                "cx": 6,
-                "cy": 6,
-                "px": 0,
-                "py": 0
-            }
+            "sizes": { "sx": 48, "sy": 48, "gx": 6, "gy": 6, "cx": 6, "cy": 6, "px": 0, "py": 0 }
         }
     },
+
+   
     {
         "id": "mqtt_in_vitals",
         "type": "mqtt in",
@@ -177,12 +137,75 @@
         "inputs": 0,
         "x": 130,
         "y": 200,
-        "wires": [
-            [
-                "json_parser"
-            ]
-        ]
+        "wires": [["json_parser"]]
     },
+
+   
+    {
+        "id": "mqtt_in_alerts",
+        "type": "mqtt in",
+        "z": "201ba246199d1dcd",
+        "name": "Patient Alerts",
+        "topic": "smarthealth/patient/001/alerts",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "hivemq_config",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 500,
+        "wires": [["alert_json_parser"]]
+    },
+    {
+        "id": "alert_json_parser",
+        "type": "json",
+        "z": "201ba246199d1dcd",
+        "name": "Parse Alert JSON",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 340,
+        "y": 500,
+        "wires": [["alert_log_fn"]]
+    },
+    {
+        "id": "alert_log_fn",
+        "type": "function",
+        "z": "201ba246199d1dcd",
+        "name": "Format Alert Log",
+        "func": "var p = msg.payload;\nvar lines = p.alerts.map(function(a) {\n    return p.timestamp + ' — ' + a;\n});\nmsg.payload = lines.join('<br/>');\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 500,
+        "wires": [["alert_log_display"]]
+    },
+    {
+        "id": "alert_log_display",
+        "type": "ui_template",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_alerts",
+        "name": "Alert Log",
+        "order": 2,
+        "width": 6,
+        "height": 4,
+        "format": "<div style=\"font-family:monospace; font-size:0.85em; color:#b71c1c; max-height:160px; overflow-y:auto; padding:8px; background:#fff8f8; border:1px solid #ffcdd2; border-radius:6px;\">\n  <strong>🗒 Recent Alerts</strong><br/>\n  <span ng-bind-html=\"msg.payload\"></span>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 780,
+        "y": 500,
+        "wires": [[]]
+    },
+
+   
     {
         "id": "json_parser",
         "type": "json",
@@ -193,18 +216,16 @@
         "pretty": false,
         "x": 330,
         "y": 200,
-        "wires": [
-            [
-                "alert_fn"
-            ]
-        ]
+        "wires": [["alert_fn"]]
     },
+
+   
     {
         "id": "alert_fn",
         "type": "function",
         "z": "201ba246199d1dcd",
         "name": "Alert Logic",
-        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\nvar ts   = msg.payload.timestamp || new Date().toISOString();\nvar pid  = msg.payload.patient_id || 'P-001';\nvar seq  = msg.payload.sequence || 0;\n\nvar alert = '';\nvar severity = 'normal';\nif (hr > 100)  { alert += '\u26a0 HIGH HEART RATE: ' + hr + ' bpm  '; severity = 'warning'; }\nif (hr < 50)   { alert += '\u26a0 LOW HEART RATE: '  + hr + ' bpm  '; severity = 'warning'; }\nif (spo2 < 94) { alert += '\ud83d\udea8 CRITICAL SpO2: '   + spo2 + '%  '; severity = 'critical'; }\nif (temp > 38) { alert += '\u26a0 FEVER: '            + temp + '\u00b0C  '; severity = 'warning'; }\n\nmsg.alert = alert || '\u2713 All vitals normal';\nmsg.severity = severity;\nmsg.timestamp = ts;\nmsg.payload = {hr: hr, spo2: spo2, temp: temp, ts: ts, patient_id: pid, sequence: seq};\n\nreturn [\n    {payload: hr},\n    {payload: spo2},\n    {payload: temp},\n    msg\n];",
+        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\nvar ts   = msg.payload.timestamp || new Date().toISOString();\nvar pid  = msg.payload.patient_id || 'P-001';\nvar seq  = msg.payload.sequence || 0;\n\nvar alert = '';\nvar severity = 'normal';\nif (hr > 100)  { alert += '⚠ HIGH HEART RATE: ' + hr + ' bpm  '; severity = 'warning'; }\nif (hr < 50)   { alert += '⚠ LOW HEART RATE: '  + hr + ' bpm  '; severity = 'warning'; }\nif (spo2 < 94) { alert += '🚨 CRITICAL SpO2: '   + spo2 + '%  '; severity = 'critical'; }\nif (temp > 38) { alert += '⚠ FEVER: '            + temp + '°C  '; severity = 'warning'; }\n\nvar alertText = alert || '✓ All vitals normal';\nvar bgColor   = severity === 'critical' ? '#d32f2f' : severity === 'warning' ? '#f57c00' : '#388e3c';\n\n/* Pass everything the banner needs inside payload so the template\n   can always access it via msg.payload (works reliably in all\n   Node-RED dashboard versions). */\nvar bannerPayload = {\n    hr: hr, spo2: spo2, temp: temp, ts: ts,\n    patient_id: pid, sequence: seq,\n    alert: alertText, severity: severity, bgColor: bgColor\n};\n\nmsg.alert    = alertText;\nmsg.severity = severity;\nmsg.timestamp = ts;\nmsg.payload  = bannerPayload;\n\nreturn [\n    {payload: hr},\n    {payload: spo2},\n    {payload: temp},\n    msg\n];",
         "outputs": 4,
         "noerr": 0,
         "initialize": "",
@@ -213,23 +234,14 @@
         "x": 530,
         "y": 200,
         "wires": [
-            [
-                "gauge_hr"
-            ],
-            [
-                "gauge_spo2"
-            ],
-            [
-                "gauge_temp"
-            ],
-            [
-                "patient_info",
-                "chart_splitter",
-                "alert_banner",
-                "notif_filter"
-            ]
+            ["gauge_hr"],
+            ["gauge_spo2"],
+            ["gauge_temp"],
+            ["patient_info", "chart_splitter", "alert_banner", "notif_filter"]
         ]
     },
+
+   
     {
         "id": "gauge_hr",
         "type": "ui_gauge",
@@ -245,11 +257,7 @@
         "format": "{{value}} bpm",
         "min": 40,
         "max": 160,
-        "colors": [
-            "#ca3838",
-            "#33cc33",
-            "#ca3838"
-        ],
+        "colors": ["#ca3838", "#33cc33", "#ca3838"],
         "seg1": 50,
         "seg2": 100,
         "className": "",
@@ -272,11 +280,7 @@
         "format": "{{value}} %",
         "min": 80,
         "max": 100,
-        "colors": [
-            "#ca3838",
-            "#e6e600",
-            "#33cc33"
-        ],
+        "colors": ["#ca3838", "#e6e600", "#33cc33"],
         "seg1": 90,
         "seg2": 95,
         "className": "",
@@ -295,15 +299,11 @@
         "height": 2,
         "gtype": "gage",
         "title": "Temperature",
-        "label": "\u00b0C",
-        "format": "{{value}} \u00b0C",
+        "label": "°C",
+        "format": "{{value}} °C",
         "min": 35,
         "max": 41,
-        "colors": [
-            "#597bd5",
-            "#33cc33",
-            "#ca3838"
-        ],
+        "colors": ["#597bd5", "#33cc33", "#ca3838"],
         "seg1": 36,
         "seg2": 37.5,
         "className": "",
@@ -311,6 +311,29 @@
         "y": 220,
         "wires": []
     },
+
+   
+    {
+        "id": "patient_info",
+        "type": "ui_template",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_gauges",
+        "order": 0,
+        "width": 6,
+        "height": 1,
+        "name": "Patient Info",
+        "format": "<div style=\"display:flex; justify-content:space-between; align-items:center; font-family:monospace; font-size:0.9em; padding:4px 8px; background:#e3f2fd; border-radius:6px;\">\n  <span>👤 <strong>{{msg.payload.patient_id}}</strong> &nbsp;|&nbsp; Seq #{{msg.payload.sequence}}</span>\n  <span style=\"color:#555;\">🕐 {{msg.payload.ts}}</span>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 790,
+        "y": 260,
+        "wires": [[]]
+    },
+
+   
     {
         "id": "chart_vitals",
         "type": "ui_chart",
@@ -325,7 +348,7 @@
         "legend": "true",
         "xformat": "HH:mm:ss",
         "interpolate": "linear",
-        "nodata": "Waiting for data\u2026",
+        "nodata": "Waiting for data…",
         "dot": false,
         "ymin": "",
         "ymax": "",
@@ -335,62 +358,22 @@
         "cutout": 0,
         "useOneColor": false,
         "useUTC": false,
-        "colors": [
-            "#ff6384",
-            "#36a2eb",
-            "#ff9f40"
-        ],
+        "colors": ["#ff6384", "#36a2eb", "#ff9f40"],
         "outputs": 1,
         "useDifferentColor": false,
         "className": "",
         "x": 790,
-        "y": 280,
-        "wires": [
-            []
-        ]
+        "y": 320,
+        "wires": [[]]
     },
-    {
-        "id": "notif_critical",
-        "type": "ui_toast",
-        "z": "201ba246199d1dcd",
-        "position": "top right",
-        "displayTime": "5",
-        "highlight": "",
-        "sendall": true,
-        "outputs": 0,
-        "ok": "OK",
-        "cancel": "",
-        "raw": false,
-        "className": "",
-        "topic": "\ud83d\udea8 Patient Alert",
-        "name": "Critical Alert Toast",
-        "x": 900,
-        "y": 440,
-        "wires": []
-    },
-    {
-        "id": "patient_info",
-        "type": "ui_text",
-        "z": "201ba246199d1dcd",
-        "group": "smart_health_group_gauges",
-        "order": 0,
-        "width": 6,
-        "height": 1,
-        "name": "Patient Info",
-        "label": "Patient",
-        "format": "{{msg.payload.patient_id}}  |  Seq #{{msg.payload.sequence}}",
-        "layout": "row-spread",
-        "className": "",
-        "x": 790,
-        "y": 260,
-        "wires": []
-    },
+
+   
     {
         "id": "chart_splitter",
         "type": "function",
         "z": "201ba246199d1dcd",
         "name": "Split Chart Data",
-        "func": "var p = msg.payload;\nreturn [\n    {topic: 'Heart Rate', payload: p.hr},\n    {topic: 'SpO2', payload: p.spo2},\n    {topic: 'Temperature', payload: p.temp}\n];",
+        "func": "var p = msg.payload;\n/* Wrapping in an outer array tells Node-RED to send all three\n   messages on output 1 sequentially — without this only the\n   first element was ever delivered (the original bug). */\nreturn [[\n    {topic: 'Heart Rate', payload: p.hr},\n    {topic: 'SpO2',       payload: p.spo2},\n    {topic: 'Temperature',payload: p.temp}\n]];",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
@@ -398,12 +381,10 @@
         "libs": [],
         "x": 650,
         "y": 320,
-        "wires": [
-            [
-                "chart_vitals"
-            ]
-        ]
+        "wires": [["chart_vitals"]]
     },
+
+   
     {
         "id": "alert_banner",
         "type": "ui_template",
@@ -413,7 +394,7 @@
         "order": 1,
         "width": 6,
         "height": 2,
-        "format": "<div ng-style=\"{'background-color': msg.severity === 'critical' ? '#d32f2f' : msg.severity === 'warning' ? '#f57c00' : '#388e3c', 'color': 'white', 'padding': '16px', 'border-radius': '8px', 'text-align': 'center', 'font-size': '1.15em', 'font-weight': 'bold', 'box-shadow': '0 2px 6px rgba(0,0,0,0.25)', 'transition': 'all 0.3s ease'}\">\n  {{msg.alert}}\n</div>\n<div style=\"text-align:center; margin-top:10px; font-size:0.9em; color:#555; font-family:monospace\">\n  \ud83d\udd50 {{msg.timestamp}}\n</div>",
+        "format": "<div ng-style=\"{'background-color': msg.payload.bgColor, 'color': 'white', 'padding': '16px', 'border-radius': '8px', 'text-align': 'center', 'font-size': '1.15em', 'font-weight': 'bold', 'box-shadow': '0 2px 6px rgba(0,0,0,0.25)', 'transition': 'background-color 0.4s ease'}\">\n  {{msg.payload.alert}}\n</div>\n<div style=\"text-align:center; margin-top:8px; font-size:0.85em; color:#555; font-family:monospace;\">\n  🕐 {{msg.payload.ts}}\n</div>",
         "storeOutMessages": true,
         "fwdInMessages": true,
         "resendOnRefresh": true,
@@ -421,10 +402,10 @@
         "className": "",
         "x": 850,
         "y": 380,
-        "wires": [
-            []
-        ]
+        "wires": [[]]
     },
+
+   
     {
         "id": "notif_filter",
         "type": "switch",
@@ -432,23 +413,13 @@
         "name": "Filter Alerts",
         "property": "severity",
         "propertyType": "msg",
-        "rules": [
-            {
-                "t": "neq",
-                "v": "normal",
-                "vt": "str"
-            }
-        ],
+        "rules": [{ "t": "neq", "v": "normal", "vt": "str" }],
         "checkall": "true",
         "repair": false,
         "outputs": 1,
         "x": 650,
         "y": 440,
-        "wires": [
-            [
-                "notif_prep"
-            ]
-        ]
+        "wires": [["notif_prep"]]
     },
     {
         "id": "notif_prep",
@@ -463,10 +434,25 @@
         "libs": [],
         "x": 770,
         "y": 440,
-        "wires": [
-            [
-                "notif_critical"
-            ]
-        ]
+        "wires": [["notif_critical"]]
+    },
+    {
+        "id": "notif_critical",
+        "type": "ui_toast",
+        "z": "201ba246199d1dcd",
+        "position": "top right",
+        "displayTime": "5",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "🚨 Patient Alert",
+        "name": "Critical Alert Toast",
+        "x": 900,
+        "y": 440,
+        "wires": []
     }
 ]
