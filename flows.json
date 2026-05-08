@@ -23,11 +23,20 @@
         "order": 1
     },
     {
+        "id": "smart_health_group_status",
+        "type": "ui_group",
+        "name": "Patient Status",
+        "tab": "smart_health_tab",
+        "order": 1,
+        "disp": true,
+        "width": "6"
+    },
+    {
         "id": "smart_health_group_gauges",
         "type": "ui_group",
         "name": "Live Vitals",
         "tab": "smart_health_tab",
-        "order": 1,
+        "order": 2,
         "disp": true,
         "width": "6"
     },
@@ -36,16 +45,25 @@
         "type": "ui_group",
         "name": "Vitals History",
         "tab": "smart_health_tab",
-        "order": 2,
+        "order": 3,
         "disp": true,
         "width": "12"
+    },
+    {
+        "id": "smart_health_group_stats",
+        "type": "ui_group",
+        "name": "Session Statistics",
+        "tab": "smart_health_tab",
+        "order": 4,
+        "disp": true,
+        "width": "6"
     },
     {
         "id": "smart_health_group_alerts",
         "type": "ui_group",
         "name": "Alerts",
         "tab": "smart_health_tab",
-        "order": 3,
+        "order": 5,
         "disp": true,
         "width": "6"
     },
@@ -70,7 +88,7 @@
         "id": "ddea529361d73ecc",
         "type": "ui_base",
         "theme": {
-            "name": "theme-light",
+            "name": "theme-dark",
             "lightTheme": {
                 "default": "#0094CE",
                 "baseColor": "#0094CE",
@@ -78,49 +96,90 @@
                 "edited": false
             },
             "darkTheme": {
-                "default": "#097479",
-                "baseColor": "#097479",
+                "default": "#00838f",
+                "baseColor": "#00838f",
                 "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
-                "edited": false
+                "edited": true
             },
             "customTheme": {
-                "name": "Untitled Theme 1",
-                "default": "#4B7930",
-                "baseColor": "#4B7930",
+                "name": "Smart Health Dark",
+                "default": "#00838f",
+                "baseColor": "#00838f",
                 "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
             },
             "themeState": {
-                "base-color": { "default": "#0094CE", "value": "#0094CE", "edited": false },
-                "page-titlebar-backgroundColor": { "value": "#0094CE", "edited": false },
-                "page-backgroundColor": { "value": "#fafafa", "edited": false },
-                "page-sidebar-backgroundColor": { "value": "#ffffff", "edited": false },
-                "group-textColor": { "value": "#1bbfff", "edited": false },
-                "group-borderColor": { "value": "#ffffff", "edited": false },
-                "group-backgroundColor": { "value": "#ffffff", "edited": false },
-                "widget-textColor": { "value": "#111111", "edited": false },
-                "widget-backgroundColor": { "value": "#0094ce", "edited": false },
-                "widget-borderColor": { "value": "#ffffff", "edited": false },
-                "base-font": { "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif" }
+                "base-color": {
+                    "default": "#00838f",
+                    "value": "#00838f",
+                    "edited": true
+                },
+                "page-titlebar-backgroundColor": {
+                    "value": "#00838f",
+                    "edited": true
+                },
+                "page-backgroundColor": {
+                    "value": "#0d1b2a",
+                    "edited": true
+                },
+                "page-sidebar-backgroundColor": {
+                    "value": "#0a1520",
+                    "edited": true
+                },
+                "group-textColor": {
+                    "value": "#80cbc4",
+                    "edited": true
+                },
+                "group-borderColor": {
+                    "value": "#263238",
+                    "edited": true
+                },
+                "group-backgroundColor": {
+                    "value": "#1a2a3a",
+                    "edited": true
+                },
+                "widget-textColor": {
+                    "value": "#eceff1",
+                    "edited": true
+                },
+                "widget-backgroundColor": {
+                    "value": "#00838f",
+                    "edited": true
+                },
+                "widget-borderColor": {
+                    "value": "#37474f",
+                    "edited": true
+                },
+                "base-font": {
+                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+                }
             },
             "angularTheme": {
-                "primary": "indigo",
-                "accents": "blue",
+                "primary": "teal",
+                "accents": "cyan",
                 "warn": "red",
                 "background": "grey",
-                "palette": "light"
+                "palette": "dark"
             }
         },
         "site": {
-            "name": "Node-RED Dashboard",
+            "name": "Smart Health IoT",
             "hideToolbar": "false",
             "allowSwipe": "false",
             "lockMenu": "false",
             "allowTempTheme": "true",
             "dateFormat": "DD/MM/YYYY",
-            "sizes": { "sx": 48, "sy": 48, "gx": 6, "gy": 6, "cx": 6, "cy": 6, "px": 0, "py": 0 }
+            "sizes": {
+                "sx": 48,
+                "sy": 48,
+                "gx": 6,
+                "gy": 6,
+                "cx": 6,
+                "cy": 6,
+                "px": 0,
+                "py": 0
+            }
         }
     },
-
     {
         "id": "mqtt_in_vitals",
         "type": "mqtt in",
@@ -136,9 +195,12 @@
         "inputs": 0,
         "x": 130,
         "y": 200,
-        "wires": [["json_parser"]]
+        "wires": [
+            [
+                "json_parser"
+            ]
+        ]
     },
-
     {
         "id": "mqtt_in_alerts",
         "type": "mqtt in",
@@ -154,9 +216,12 @@
         "inputs": 0,
         "x": 130,
         "y": 560,
-        "wires": [["alert_json_parser"]]
+        "wires": [
+            [
+                "alert_json_parser"
+            ]
+        ]
     },
-
     {
         "id": "alert_json_parser",
         "type": "json",
@@ -167,14 +232,18 @@
         "pretty": false,
         "x": 340,
         "y": 560,
-        "wires": [["alert_log_fn"]]
+        "wires": [
+            [
+                "alert_log_fn"
+            ]
+        ]
     },
     {
         "id": "alert_log_fn",
         "type": "function",
         "z": "201ba246199d1dcd",
         "name": "Format Alert Log",
-        "func": "var p = msg.payload;\nvar lines = p.alerts.map(function(a) {\n    return p.timestamp + ' — ' + a;\n});\nmsg.payload = lines.join('<br/>');\nreturn msg;",
+        "func": "var p = msg.payload;\nvar lines = p.alerts.map(function(a) {\n    return '<span style=\"color:#ef9a9a;font-family:monospace;font-size:0.85em;\">' + p.timestamp + '</span> — ' + a;\n});\nmsg.payload = lines.join('<br/>');\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
@@ -182,7 +251,11 @@
         "libs": [],
         "x": 550,
         "y": 560,
-        "wires": [["alert_log_display"]]
+        "wires": [
+            [
+                "alert_log_display"
+            ]
+        ]
     },
     {
         "id": "alert_log_display",
@@ -193,7 +266,7 @@
         "order": 3,
         "width": 6,
         "height": 4,
-        "format": "<div style=\"font-family:monospace; font-size:0.85em; color:#b71c1c; max-height:160px; overflow-y:auto; padding:8px; background:#fff8f8; border:1px solid #ffcdd2; border-radius:6px;\">\n  <strong>🗒 Recent Alerts</strong><br/>\n  <span ng-bind-html=\"msg.payload\"></span>\n</div>",
+        "format": "<div style=\"font-family:monospace;height:100%;box-sizing:border-box;overflow:hidden;background:#0f0a0a;border:1px solid #2a1515;border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:7px;\">\n  <div style=\"font-size:0.68em;font-weight:700;color:#ef5350;text-transform:uppercase;letter-spacing:1px;flex-shrink:0;\">Recent Alerts</div>\n  <div style=\"flex:1;overflow-y:auto;font-size:0.78em;color:#ef9a9a;line-height:1.75;min-height:0;word-break:break-word;\">\n    <span ng-bind-html=\"msg.payload\"></span>\n  </div>\n</div>",
         "storeOutMessages": true,
         "fwdInMessages": true,
         "resendOnRefresh": true,
@@ -201,9 +274,10 @@
         "className": "",
         "x": 780,
         "y": 560,
-        "wires": [[]]
+        "wires": [
+            []
+        ]
     },
-
     {
         "id": "json_parser",
         "type": "json",
@@ -214,14 +288,18 @@
         "pretty": false,
         "x": 330,
         "y": 200,
-        "wires": [["alert_fn"]]
+        "wires": [
+            [
+                "alert_fn"
+            ]
+        ]
     },
     {
         "id": "alert_fn",
         "type": "function",
         "z": "201ba246199d1dcd",
         "name": "Alert Logic",
-        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\nvar ts   = msg.payload.timestamp || new Date().toISOString();\nvar pid  = msg.payload.patient_id || 'P-001';\nvar seq  = msg.payload.sequence || 0;\n\nvar alert = '';\nvar severity = 'normal';\nif (hr > 100)  { alert += '⚠ HIGH HEART RATE: ' + hr + ' bpm  '; severity = 'warning'; }\nif (hr < 50)   { alert += '⚠ LOW HEART RATE: '  + hr + ' bpm  '; severity = 'warning'; }\nif (spo2 < 94) { alert += '🚨 CRITICAL SpO2: '   + spo2 + '%  '; severity = 'critical'; }\nif (temp > 38) { alert += '⚠ FEVER: '            + temp + '°C  '; severity = 'warning'; }\n\nvar alertText = alert || '✓ All vitals normal';\nvar bgColor   = severity === 'critical' ? '#d32f2f' : severity === 'warning' ? '#f57c00' : '#388e3c';\n\nvar bannerPayload = {\n    hr: hr, spo2: spo2, temp: temp, ts: ts,\n    patient_id: pid, sequence: seq,\n    alert: alertText, severity: severity, bgColor: bgColor\n};\n\nmsg.alert     = alertText;\nmsg.severity  = severity;\nmsg.timestamp = ts;\nmsg.payload   = bannerPayload;\n\nreturn [\n    {payload: hr},\n    {payload: spo2},\n    {payload: temp},\n    msg\n];",
+        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\nvar ts   = msg.payload.timestamp || new Date().toISOString();\nvar pid  = msg.payload.patient_id || 'P-001';\nvar seq  = msg.payload.sequence || 0;\n\nvar alert = '';\nvar severity = 'normal';\nif (hr > 100)  { alert += '⚠ HIGH HEART RATE: ' + hr + ' bpm  '; severity = 'warning'; }\nif (hr < 50)   { alert += '⚠ LOW HEART RATE: '  + hr + ' bpm  '; severity = 'warning'; }\nif (spo2 < 94) { alert += '🚨 CRITICAL SpO2: '   + spo2 + '%  '; severity = 'critical'; }\nif (temp > 38) { alert += '⚠ FEVER: '            + temp + '°C  '; severity = 'warning'; }\n\nvar alertText = alert || '✓ All vitals normal';\nvar bgColor   = severity === 'critical' ? '#b71c1c' : severity === 'warning' ? '#e65100' : '#1b5e20';\n\nvar bannerPayload = {\n    hr: hr, spo2: spo2, temp: temp, ts: ts,\n    patient_id: pid, sequence: seq,\n    alert: alertText, severity: severity, bgColor: bgColor\n};\n\nmsg.alert     = alertText;\nmsg.severity  = severity;\nmsg.timestamp = ts;\nmsg.payload   = bannerPayload;\n\nreturn [\n    {payload: hr},\n    {payload: spo2},\n    {payload: temp},\n    msg\n];",
         "outputs": 4,
         "noerr": 0,
         "initialize": "",
@@ -230,13 +308,25 @@
         "x": 530,
         "y": 200,
         "wires": [
-            ["gauge_hr"],
-            ["gauge_spo2"],
-            ["gauge_temp"],
-            ["patient_info", "chart_splitter", "alert_banner", "notif_filter"]
+            [
+                "gauge_hr"
+            ],
+            [
+                "gauge_spo2"
+            ],
+            [
+                "gauge_temp"
+            ],
+            [
+                "patient_info",
+                "chart_splitter",
+                "alert_banner",
+                "notif_filter",
+                "trend_fn",
+                "stats_fn"
+            ]
         ]
     },
-
     {
         "id": "gauge_hr",
         "type": "ui_gauge",
@@ -252,7 +342,11 @@
         "format": "{{value}} bpm",
         "min": 40,
         "max": 160,
-        "colors": ["#ca3838", "#33cc33", "#ca3838"],
+        "colors": [
+            "#ef5350",
+            "#66bb6a",
+            "#ef5350"
+        ],
         "seg1": 50,
         "seg2": 100,
         "className": "",
@@ -275,7 +369,11 @@
         "format": "{{value}} %",
         "min": 80,
         "max": 100,
-        "colors": ["#ca3838", "#e6e600", "#33cc33"],
+        "colors": [
+            "#ef5350",
+            "#ffa726",
+            "#66bb6a"
+        ],
         "seg1": 90,
         "seg2": 95,
         "className": "",
@@ -298,7 +396,11 @@
         "format": "{{value}} °C",
         "min": 35,
         "max": 41,
-        "colors": ["#597bd5", "#33cc33", "#ca3838"],
+        "colors": [
+            "#42a5f5",
+            "#66bb6a",
+            "#ef5350"
+        ],
         "seg1": 36,
         "seg2": 37.5,
         "className": "",
@@ -306,17 +408,16 @@
         "y": 220,
         "wires": []
     },
-
     {
         "id": "patient_info",
         "type": "ui_template",
         "z": "201ba246199d1dcd",
         "group": "smart_health_group_gauges",
+        "name": "Patient Info",
         "order": 0,
         "width": 6,
         "height": 1,
-        "name": "Patient Info",
-        "format": "<div style=\"display:flex; justify-content:space-between; align-items:center; font-family:monospace; font-size:0.9em; padding:4px 8px; background:#e3f2fd; border-radius:6px;\">\n  <span>👤 <strong>{{msg.payload.patient_id}}</strong> &nbsp;|&nbsp; Seq #{{msg.payload.sequence}}</span>\n  <span style=\"color:#555;\">🕐 {{msg.payload.ts}}</span>\n</div>",
+        "format": "<div style=\"height:100%;box-sizing:border-box;overflow:hidden;display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-size:0.8em;padding:0 12px;background:rgba(0,131,143,0.08);border-radius:6px;border:1px solid #1a2e3a;color:#80cbc4;\">\n  <span style=\"overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;\"><strong style=\"color:#e0f7fa;\">{{msg.payload.patient_id}}</strong><span style=\"color:#263238;\">·</span><span style=\"color:#546e7a;\">#{{msg.payload.sequence}}</span></span>\n  <span style=\"color:#2e4050;flex-shrink:0;margin-left:10px;white-space:nowrap;\">{{msg.payload.ts}}</span>\n</div>",
         "storeOutMessages": true,
         "fwdInMessages": true,
         "resendOnRefresh": true,
@@ -324,9 +425,10 @@
         "className": "",
         "x": 790,
         "y": 260,
-        "wires": [[]]
+        "wires": [
+            []
+        ]
     },
-
     {
         "id": "chart_splitter",
         "type": "function",
@@ -340,7 +442,11 @@
         "libs": [],
         "x": 650,
         "y": 320,
-        "wires": [["chart_vitals"]]
+        "wires": [
+            [
+                "chart_vitals"
+            ]
+        ]
     },
     {
         "id": "chart_vitals",
@@ -361,20 +467,31 @@
         "ymin": "",
         "ymax": "",
         "removeOlder": 1,
-        "removeOlderPoints": 30,
+        "removeOlderPoints": 50,
         "removeOlderUnit": "3600",
         "cutout": 0,
         "useOneColor": false,
         "useUTC": false,
-        "colors": ["#ff6384", "#36a2eb", "#ff9f40"],
+        "colors": [
+            "#ef5350",
+            "#42a5f5",
+            "#ffa726",
+            "#66bb6a",
+            "#ab47bc",
+            "#26c6da",
+            "#ffee58",
+            "#8d6e63",
+            "#90a4ae"
+        ],
         "outputs": 1,
         "useDifferentColor": false,
         "className": "",
         "x": 790,
         "y": 320,
-        "wires": [[]]
+        "wires": [
+            []
+        ]
     },
-
     {
         "id": "alert_banner",
         "type": "ui_template",
@@ -384,7 +501,7 @@
         "order": 1,
         "width": 6,
         "height": 2,
-        "format": "<div ng-style=\"{'background-color': msg.payload.bgColor, 'color': 'white', 'padding': '16px', 'border-radius': '8px', 'text-align': 'center', 'font-size': '1.15em', 'font-weight': 'bold', 'box-shadow': '0 2px 6px rgba(0,0,0,0.25)', 'transition': 'background-color 0.4s ease'}\">\n  {{msg.payload.alert}}\n</div>\n<div style=\"text-align:center; margin-top:8px; font-size:0.85em; color:#555; font-family:monospace;\">\n  🕐 {{msg.payload.ts}}\n</div>",
+        "format": "<div style=\"height:100%;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:5px;font-family:'Segoe UI',system-ui,sans-serif;\">\n  <div ng-style=\"{'background':msg.payload.bgColor,'border-color':msg.payload.severity==='critical'?'rgba(239,83,80,0.5)':msg.payload.severity==='warning'?'rgba(255,167,38,0.5)':'rgba(102,187,106,0.5)'}\" style=\"color:white;padding:10px 15px;border-radius:9px;text-align:center;font-size:0.92em;font-weight:600;border:1px solid;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">{{msg.payload.alert}}</div>\n  <div style=\"text-align:center;font-size:0.68em;color:#37474f;font-family:monospace;\">{{msg.payload.ts}}</div>\n</div>",
         "storeOutMessages": true,
         "fwdInMessages": true,
         "resendOnRefresh": true,
@@ -392,9 +509,10 @@
         "className": "",
         "x": 850,
         "y": 380,
-        "wires": [[]]
+        "wires": [
+            []
+        ]
     },
-
     {
         "id": "notif_filter",
         "type": "switch",
@@ -402,21 +520,30 @@
         "name": "Filter Alerts",
         "property": "severity",
         "propertyType": "msg",
-        "rules": [{ "t": "neq", "v": "normal", "vt": "str" }],
+        "rules": [
+            {
+                "t": "neq",
+                "v": "normal",
+                "vt": "str"
+            }
+        ],
         "checkall": "true",
         "repair": false,
         "outputs": 1,
         "x": 430,
         "y": 460,
-        "wires": [["notif_prep_enhanced"]]
+        "wires": [
+            [
+                "notif_prep_enhanced"
+            ]
+        ]
     },
-
     {
         "id": "notif_prep_enhanced",
         "type": "function",
         "z": "201ba246199d1dcd",
         "name": "Rate Limit & Enrich",
-        "func": "/* ── Rate limiting ─────────────────────────────────────\n   Critical : fire at most once every 8 s\n   Warning  : fire at most once every 20 s\n   This prevents toast spam when vitals stay out-of-range.\n──────────────────────────────────────────────────────── */\nvar severity = msg.severity;\nvar now      = Date.now();\nvar cooldown = severity === 'critical' ? 8000 : 20000;\nvar key      = 'lastAlert_' + severity;\nvar lastFired = flow.get(key) || 0;\n\nif (now - lastFired < cooldown) {\n    return null;   // still within cooldown — suppress\n}\nflow.set(key, now);\n\n/* ── Alert counter ────────────────────────────────────── */\nvar count = (flow.get('alertCount') || 0) + 1;\nflow.set('alertCount', count);\nmsg.alertCount = count;\n\n/* ── Enrich payload ───────────────────────────────────── */\nvar p    = msg.payload;\nvar icon = severity === 'critical' ? '🚨' : '⚠️';\n\n/* Build a readable multi-line toast body */\nvar vitals = 'HR: ' + p.hr + ' bpm  |  SpO2: ' + p.spo2 + '%  |  Temp: ' + p.temp + '°C';\nmsg.payload      = icon + ' ' + msg.alert + '\\n' + vitals + '\\n👤 ' + p.patient_id + '  🕐 ' + p.ts;\nmsg.topic        = severity === 'critical' ? '🚨 CRITICAL ALERT' : '⚠️ Patient Warning';\n\n/* Keep severity on msg for the downstream switch */\nmsg.severity     = severity;\nmsg.vitals       = vitals;\nmsg.alertCount   = count;\n\nreturn msg;",
+        "func": "var severity = msg.severity;\nvar now      = Date.now();\nvar cooldown = severity === 'critical' ? 8000 : 20000;\nvar key      = 'lastAlert_' + severity;\nvar lastFired = flow.get(key) || 0;\n\nif (now - lastFired < cooldown) {\n    return null;\n}\nflow.set(key, now);\n\nvar count = (flow.get('alertCount') || 0) + 1;\nflow.set('alertCount', count);\nmsg.alertCount = count;\n\nvar p    = msg.payload;\nvar icon = severity === 'critical' ? '🚨' : '⚠️';\nvar vitals = 'HR: ' + p.hr + ' bpm  |  SpO2: ' + p.spo2 + '%  |  Temp: ' + p.temp + '°C';\nmsg.payload      = icon + ' ' + msg.alert + '\\n' + vitals + '\\n👤 ' + p.patient_id + '  🕐 ' + p.ts;\nmsg.topic        = severity === 'critical' ? '🚨 CRITICAL ALERT' : '⚠️ Patient Warning';\nmsg.severity     = severity;\nmsg.vitals       = vitals;\nmsg.alertCount   = count;\n\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
@@ -424,9 +551,12 @@
         "libs": [],
         "x": 630,
         "y": 460,
-        "wires": [["severity_split"]]
+        "wires": [
+            [
+                "severity_split"
+            ]
+        ]
     },
-
     {
         "id": "severity_split",
         "type": "switch",
@@ -435,8 +565,16 @@
         "property": "severity",
         "propertyType": "msg",
         "rules": [
-            { "t": "eq", "v": "critical", "vt": "str" },
-            { "t": "eq", "v": "warning",  "vt": "str" }
+            {
+                "t": "eq",
+                "v": "critical",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "warning",
+                "vt": "str"
+            }
         ],
         "checkall": "false",
         "repair": false,
@@ -444,18 +582,24 @@
         "x": 860,
         "y": 460,
         "wires": [
-            ["toast_critical", "audio_alert",  "alert_counter_fn"],
-            ["toast_warning",                   "alert_counter_fn"]
+            [
+                "toast_critical",
+                "audio_alert",
+                "alert_counter_fn"
+            ],
+            [
+                "toast_warning",
+                "alert_counter_fn"
+            ]
         ]
     },
-
     {
         "id": "toast_critical",
         "type": "ui_toast",
         "z": "201ba246199d1dcd",
         "position": "top right",
         "displayTime": "8",
-        "highlight": "#d32f2f",
+        "highlight": "#b71c1c",
         "sendall": true,
         "outputs": 0,
         "ok": "Acknowledge",
@@ -468,14 +612,13 @@
         "y": 420,
         "wires": []
     },
-
     {
         "id": "toast_warning",
         "type": "ui_toast",
         "z": "201ba246199d1dcd",
         "position": "bottom right",
         "displayTime": "4",
-        "highlight": "#f57c00",
+        "highlight": "#e65100",
         "sendall": true,
         "outputs": 0,
         "ok": "OK",
@@ -488,7 +631,6 @@
         "y": 480,
         "wires": []
     },
-
     {
         "id": "audio_alert",
         "type": "ui_template",
@@ -498,7 +640,7 @@
         "order": 2,
         "width": 6,
         "height": 1,
-        "format": "<div ng-init=\"init()\" style=\"display:none\">\n  <span ng-bind=\"msg.payload\"></span>\n</div>\n<script>\n(function() {\n  /* Plays three short 880 Hz beeps using the Web Audio API.\n     Runs each time a new critical msg arrives.              */\n  var scope = $scope;\n  scope.init = function() {};\n\n  scope.$watch('msg', function(msg) {\n    if (!msg || !msg.payload) return;\n    try {\n      var ctx  = new (window.AudioContext || window.webkitAudioContext)();\n      var t    = ctx.currentTime;\n      var beep = function(start) {\n        var o = ctx.createOscillator();\n        var g = ctx.createGain();\n        o.connect(g);\n        g.connect(ctx.destination);\n        o.frequency.value = 880;\n        o.type = 'sine';\n        g.gain.setValueAtTime(0.6, start);\n        g.gain.exponentialRampToValueAtTime(0.001, start + 0.18);\n        o.start(start);\n        o.stop(start + 0.18);\n      };\n      beep(t);\n      beep(t + 0.25);\n      beep(t + 0.50);\n    } catch(e) { /* AudioContext blocked before user gesture */ }\n  });\n})();\n</script>",
+        "format": "<div ng-init=\"init()\" style=\"display:none\">\n  <span ng-bind=\"msg.payload\"></span>\n</div>\n<script>\n(function() {\n  var scope = $scope;\n  scope.init = function() {};\n  scope.$watch('msg', function(msg) {\n    if (!msg || !msg.payload) return;\n    try {\n      var ctx  = new (window.AudioContext || window.webkitAudioContext)();\n      var t    = ctx.currentTime;\n      var beep = function(start) {\n        var o = ctx.createOscillator();\n        var g = ctx.createGain();\n        o.connect(g);\n        g.connect(ctx.destination);\n        o.frequency.value = 880;\n        o.type = 'sine';\n        g.gain.setValueAtTime(0.6, start);\n        g.gain.exponentialRampToValueAtTime(0.001, start + 0.18);\n        o.start(start);\n        o.stop(start + 0.18);\n      };\n      beep(t);\n      beep(t + 0.25);\n      beep(t + 0.50);\n    } catch(e) {}\n  });\n})();\n</script>",
         "storeOutMessages": false,
         "fwdInMessages": true,
         "resendOnRefresh": false,
@@ -506,15 +648,16 @@
         "className": "",
         "x": 1100,
         "y": 540,
-        "wires": [[]]
+        "wires": [
+            []
+        ]
     },
-
     {
         "id": "alert_counter_fn",
         "type": "function",
         "z": "201ba246199d1dcd",
         "name": "Format Counter",
-        "func": "/* Pass the running count and last alert text to the badge */\nmsg.payload = {\n    count:    msg.alertCount,\n    last:     msg.alert,\n    severity: msg.severity,\n    ts:       msg.vitals\n};\nreturn msg;",
+        "func": "msg.payload = {\n    count:    msg.alertCount,\n    last:     msg.alert,\n    severity: msg.severity,\n    ts:       msg.vitals\n};\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
@@ -522,7 +665,11 @@
         "libs": [],
         "x": 870,
         "y": 600,
-        "wires": [["alert_counter_display"]]
+        "wires": [
+            [
+                "alert_counter_display"
+            ]
+        ]
     },
     {
         "id": "alert_counter_display",
@@ -533,7 +680,7 @@
         "order": 4,
         "width": 6,
         "height": 2,
-        "format": "<div style=\"display:flex; align-items:center; gap:12px; padding:10px 14px; background:#fff3e0; border:1px solid #ffcc80; border-radius:8px;\">\n  <div ng-style=\"{'background': msg.payload.severity === 'critical' ? '#d32f2f' : '#f57c00'}\" style=\"color:white; font-size:1.6em; font-weight:bold; min-width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 4px rgba(0,0,0,0.2);\">\n    {{msg.payload.count}}\n  </div>\n  <div style=\"font-size:0.82em; color:#555; font-family:monospace; line-height:1.5em;\">\n    <strong>Total alerts this session</strong><br/>\n    {{msg.payload.last}}<br/>\n    <span style=\"color:#888;\">{{msg.payload.ts}}</span>\n  </div>\n</div>",
+        "format": "<div style=\"height:100%;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;gap:11px;padding:10px 13px;background:#0f0a0a;border:1px solid #2a1515;border-radius:10px;font-family:'Segoe UI',system-ui,sans-serif;\">\n  <div ng-style=\"{'background':msg.payload.severity==='critical'?'#b71c1c':'#e65100'}\" style=\"color:white;font-size:1.3em;font-weight:700;min-width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;\">{{msg.payload.count}}</div>\n  <div style=\"overflow:hidden;min-width:0;flex:1;\">\n    <div style=\"font-size:0.68em;color:#6d4c41;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:2px;\">Total alerts</div>\n    <div style=\"font-size:0.78em;color:#ef9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">{{msg.payload.last}}</div>\n    <div style=\"font-size:0.65em;color:#3e2020;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">{{msg.payload.ts}}</div>\n  </div>\n</div>",
         "storeOutMessages": true,
         "fwdInMessages": true,
         "resendOnRefresh": true,
@@ -541,6 +688,88 @@
         "className": "",
         "x": 1090,
         "y": 600,
-        "wires": [[]]
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "trend_fn",
+        "type": "function",
+        "z": "201ba246199d1dcd",
+        "name": "Trend Calculator",
+        "func": "var p    = msg.payload;\nvar hr   = p.hr,   spo2 = p.spo2,   temp = p.temp;\nvar prev = flow.get('prevVitals') || {hr: hr, spo2: spo2, temp: temp};\n\nfunction getTrend(curr, prev, thresh) {\n    var diff = curr - prev;\n    if (Math.abs(diff) < thresh) return {arrow: '\\u2192', dir: 'stable', color: '#546e7a'};\n    if (diff > 0)                return {arrow: '\\u2191', dir: 'rising',  color: '#ef9a9a'};\n                                  return {arrow: '\\u2193', dir: 'falling', color: '#80cbc4'};\n}\n\nvar hrTrend   = getTrend(hr,   prev.hr,   2);\nvar spo2Trend = getTrend(spo2, prev.spo2, 0.5);\nvar tempTrend = getTrend(temp, prev.temp, 0.1);\n\nflow.set('prevVitals', {hr: hr, spo2: spo2, temp: temp});\n\nmsg.payload = {\n    patient_id: p.patient_id,\n    sequence:   p.sequence,\n    ts:         p.ts,\n    hr:   hr,   spo2:      spo2,      temp:      temp,\n    hrTrend: hrTrend, spo2Trend: spo2Trend, tempTrend: tempTrend,\n    severity: p.severity,\n    bgColor:  p.bgColor,\n    alert:    p.alert\n};\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 680,
+        "wires": [
+            [
+                "status_card_display"
+            ]
+        ]
+    },
+    {
+        "id": "status_card_display",
+        "type": "ui_template",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_status",
+        "name": "Patient Status Card",
+        "order": 1,
+        "width": 6,
+        "height": 5,
+        "format": "<div style=\"font-family:'Segoe UI',system-ui,sans-serif;height:100%;box-sizing:border-box;overflow:hidden;background:linear-gradient(160deg,#0b1929 0%,#142030 100%);border:1px solid #1e3448;border-radius:12px;padding:14px;color:#eceff1;display:flex;flex-direction:column;gap:9px;\">\n  <!-- header -->\n  <div style=\"display:flex;justify-content:space-between;align-items:center;flex-shrink:0;\">\n    <div style=\"display:flex;align-items:center;gap:8px;overflow:hidden;\">\n      <div style=\"width:7px;height:7px;border-radius:50%;background:#66bb6a;box-shadow:0 0 5px #66bb6a;flex-shrink:0;\"></div>\n      <span style=\"font-size:0.88em;font-weight:600;color:#e0f7fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">{{msg.payload.patient_id}}</span>\n      <span style=\"font-size:0.68em;color:#37474f;background:#0d1b2a;padding:1px 7px;border-radius:10px;flex-shrink:0;\">#{{msg.payload.sequence}}</span>\n    </div>\n    <div ng-style=\"{'background': msg.payload.bgColor}\" style=\"padding:3px 11px;border-radius:20px;font-size:0.68em;font-weight:700;letter-spacing:0.9px;text-transform:uppercase;color:white;flex-shrink:0;margin-left:8px;\">\n      {{msg.payload.severity === 'critical' ? 'CRITICAL' : msg.payload.severity === 'warning' ? 'WARNING' : 'NORMAL'}}\n    </div>\n  </div>\n  <!-- vitals grid -->\n  <div style=\"display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;flex:1;min-height:0;\">\n    <div style=\"background:rgba(239,83,80,0.07);border:1px solid rgba(239,83,80,0.18);border-radius:9px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;overflow:hidden;\">\n      <div style=\"font-size:0.58em;color:#ef9a9a;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;\">HR</div>\n      <div ng-style=\"{'color':(msg.payload.hr>100||msg.payload.hr<50)?'#ef5350':'#a5d6a7'}\" style=\"font-size:1.6em;font-weight:700;line-height:1;\">{{msg.payload.hr}}</div>\n      <div style=\"font-size:0.62em;color:#546e7a;margin-top:2px;\">bpm <span ng-style=\"{'color':msg.payload.hrTrend.color}\">{{msg.payload.hrTrend.arrow}}</span></div>\n    </div>\n    <div style=\"background:rgba(66,165,245,0.07);border:1px solid rgba(66,165,245,0.18);border-radius:9px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;overflow:hidden;\">\n      <div style=\"font-size:0.58em;color:#90caf9;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;\">SpO2</div>\n      <div ng-style=\"{'color':msg.payload.spo2<94?'#ef5350':'#a5d6a7'}\" style=\"font-size:1.6em;font-weight:700;line-height:1;\">{{msg.payload.spo2}}</div>\n      <div style=\"font-size:0.62em;color:#546e7a;margin-top:2px;\">% <span ng-style=\"{'color':msg.payload.spo2Trend.color}\">{{msg.payload.spo2Trend.arrow}}</span></div>\n    </div>\n    <div style=\"background:rgba(255,167,38,0.07);border:1px solid rgba(255,167,38,0.18);border-radius:9px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;overflow:hidden;\">\n      <div style=\"font-size:0.58em;color:#ffcc80;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;\">Temp</div>\n      <div ng-style=\"{'color':msg.payload.temp>38?'#ef5350':'#a5d6a7'}\" style=\"font-size:1.6em;font-weight:700;line-height:1;\">{{msg.payload.temp}}</div>\n      <div style=\"font-size:0.62em;color:#546e7a;margin-top:2px;\">°C <span ng-style=\"{'color':msg.payload.tempTrend.color}\">{{msg.payload.tempTrend.arrow}}</span></div>\n    </div>\n  </div>\n  <!-- alert strip -->\n  <div ng-style=\"{'border-left-color':msg.payload.bgColor}\" style=\"border-left:3px solid;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:0 6px 6px 0;font-size:0.75em;color:#78909c;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;\">{{msg.payload.alert}}</div>\n  <!-- timestamp -->\n  <div style=\"text-align:right;font-size:0.65em;color:#263238;flex-shrink:0;\">{{msg.payload.ts}}</div>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 790,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "stats_fn",
+        "type": "function",
+        "z": "201ba246199d1dcd",
+        "name": "Session Stats",
+        "func": "var p    = msg.payload;\nvar hr   = p.hr,   spo2 = p.spo2,   temp = p.temp;\n\nvar s = flow.get('sessionStats') || {\n    hr:   {min: hr,   max: hr,   sum: 0, count: 0, avg: hr},\n    spo2: {min: spo2, max: spo2, sum: 0, count: 0, avg: spo2},\n    temp: {min: temp, max: temp, sum: 0, count: 0, avg: temp}\n};\n\nfunction upd(stat, v) {\n    stat.count++;\n    stat.sum  += v;\n    if (v < stat.min) stat.min = v;\n    if (v > stat.max) stat.max = v;\n    stat.avg = Math.round(stat.sum / stat.count * 10) / 10;\n}\n\nupd(s.hr,   hr);\nupd(s.spo2, spo2);\nupd(s.temp, temp);\n\nflow.set('sessionStats', s);\n\nmsg.payload = s;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 760,
+        "wires": [
+            [
+                "stats_display"
+            ]
+        ]
+    },
+    {
+        "id": "stats_display",
+        "type": "ui_template",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_stats",
+        "name": "Session Stats Table",
+        "order": 1,
+        "width": 6,
+        "height": 5,
+        "format": "<div style=\"font-family:'Segoe UI',system-ui,sans-serif;height:100%;box-sizing:border-box;overflow:hidden;background:linear-gradient(160deg,#0b1929 0%,#142030 100%);border:1px solid #1e3448;border-radius:12px;padding:14px;color:#eceff1;display:flex;flex-direction:column;gap:10px;\">\n  <div style=\"font-size:0.72em;font-weight:700;color:#80cbc4;text-transform:uppercase;letter-spacing:1.2px;flex-shrink:0;\">Session Statistics</div>\n  <table style=\"width:100%;border-collapse:collapse;font-size:0.8em;table-layout:fixed;flex:1;\">\n    <thead>\n      <tr style=\"border-bottom:1px solid #1a2a3a;\">\n        <th style=\"text-align:left;padding:5px 6px;color:#455a64;font-weight:500;width:38%;\">Vital</th>\n        <th style=\"text-align:center;padding:5px 4px;color:#ef9a9a;font-weight:500;\">Min</th>\n        <th style=\"text-align:center;padding:5px 4px;color:#a5d6a7;font-weight:500;\">Max</th>\n        <th style=\"text-align:center;padding:5px 4px;color:#80cbc4;font-weight:500;\">Avg</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr style=\"border-top:1px solid #0d1b2a;\">\n        <td style=\"padding:8px 6px;color:#ef9a9a;white-space:nowrap;\">HR <span style=\"color:#263238;font-size:0.78em;\">(bpm)</span></td>\n        <td style=\"text-align:center;padding:8px 4px;color:#ef9a9a;font-weight:600;\">{{msg.payload.hr.min}}</td>\n        <td style=\"text-align:center;padding:8px 4px;color:#a5d6a7;font-weight:600;\">{{msg.payload.hr.max}}</td>\n        <td style=\"text-align:center;padding:8px 4px;color:#80cbc4;font-weight:600;\">{{msg.payload.hr.avg}}</td>\n      </tr>\n      <tr style=\"border-top:1px solid #0d1b2a;\">\n        <td style=\"padding:8px 6px;color:#90caf9;white-space:nowrap;\">SpO2 <span style=\"color:#263238;font-size:0.78em;\">(%)</span></td>\n        <td style=\"text-align:center;padding:8px 4px;color:#ef9a9a;font-weight:600;\">{{msg.payload.spo2.min}}</td>\n        <td style=\"text-align:center;padding:8px 4px;color:#a5d6a7;font-weight:600;\">{{msg.payload.spo2.max}}</td>\n        <td style=\"text-align:center;padding:8px 4px;color:#80cbc4;font-weight:600;\">{{msg.payload.spo2.avg}}</td>\n      </tr>\n      <tr style=\"border-top:1px solid #0d1b2a;\">\n        <td style=\"padding:8px 6px;color:#ffcc80;white-space:nowrap;\">Temp <span style=\"color:#263238;font-size:0.78em;\">(°C)</span></td>\n        <td style=\"text-align:center;padding:8px 4px;color:#ef9a9a;font-weight:600;\">{{msg.payload.temp.min}}</td>\n        <td style=\"text-align:center;padding:8px 4px;color:#a5d6a7;font-weight:600;\">{{msg.payload.temp.max}}</td>\n        <td style=\"text-align:center;padding:8px 4px;color:#80cbc4;font-weight:600;\">{{msg.payload.temp.avg}}</td>\n      </tr>\n    </tbody>\n  </table>\n  <div style=\"display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #1a2a3a;flex-shrink:0;\">\n    <div style=\"font-size:0.68em;color:#37474f;\">{{msg.payload.hr.count}} readings</div>\n    <div style=\"font-size:0.65em;padding:2px 10px;border-radius:10px;background:rgba(0,131,143,0.1);border:1px solid rgba(0,131,143,0.25);color:#80cbc4;letter-spacing:0.8px;\">LIVE</div>\n  </div>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 790,
+        "y": 760,
+        "wires": [
+            []
+        ]
     }
 ]
