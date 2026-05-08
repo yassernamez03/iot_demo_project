@@ -1,0 +1,383 @@
+[
+    {
+        "id": "201ba246199d1dcd",
+        "type": "tab",
+        "label": "Recovered Nodes",
+        "disabled": false,
+        "info": "The nodes on this flow were missing a valid flow id when they were imported. They have been added to this flow so you can either restore or delete them.",
+        "env": []
+    },
+    {
+        "id": "8f260aa960311a51",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "smart_health_tab",
+        "type": "ui_tab",
+        "name": "Patient Monitor",
+        "icon": "fa-heartbeat",
+        "order": 1
+    },
+    {
+        "id": "smart_health_group_gauges",
+        "type": "ui_group",
+        "name": "Live Vitals",
+        "tab": "smart_health_tab",
+        "order": 1,
+        "disp": true,
+        "width": "6"
+    },
+    {
+        "id": "smart_health_group_chart",
+        "type": "ui_group",
+        "name": "Vitals History",
+        "tab": "smart_health_tab",
+        "order": 2,
+        "disp": true,
+        "width": "12"
+    },
+    {
+        "id": "smart_health_group_alerts",
+        "type": "ui_group",
+        "name": "Alerts",
+        "tab": "smart_health_tab",
+        "order": 3,
+        "disp": true,
+        "width": "6"
+    },
+    {
+        "id": "hivemq_config",
+        "type": "mqtt-broker",
+        "name": "HiveMQ Public",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "nodered-monitor-001",
+        "autoConnect": true,
+        "usetls": false,
+        "compatmode": false,
+        "keepalive": "60",
+        "cleansession": true,
+        "birthTopic": "",
+        "closeTopic": "",
+        "willTopic": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "ddea529361d73ecc",
+        "type": "ui_base",
+        "theme": {
+            "name": "theme-light",
+            "lightTheme": {
+                "default": "#0094CE",
+                "baseColor": "#0094CE",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "darkTheme": {
+                "default": "#097479",
+                "baseColor": "#097479",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "customTheme": {
+                "name": "Untitled Theme 1",
+                "default": "#4B7930",
+                "baseColor": "#4B7930",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+            },
+            "themeState": {
+                "base-color": {
+                    "default": "#0094CE",
+                    "value": "#0094CE",
+                    "edited": false
+                },
+                "page-titlebar-backgroundColor": {
+                    "value": "#0094CE",
+                    "edited": false
+                },
+                "page-backgroundColor": {
+                    "value": "#fafafa",
+                    "edited": false
+                },
+                "page-sidebar-backgroundColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "group-textColor": {
+                    "value": "#1bbfff",
+                    "edited": false
+                },
+                "group-borderColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "group-backgroundColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "widget-textColor": {
+                    "value": "#111111",
+                    "edited": false
+                },
+                "widget-backgroundColor": {
+                    "value": "#0094ce",
+                    "edited": false
+                },
+                "widget-borderColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "base-font": {
+                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+                }
+            },
+            "angularTheme": {
+                "primary": "indigo",
+                "accents": "blue",
+                "warn": "red",
+                "background": "grey",
+                "palette": "light"
+            }
+        },
+        "site": {
+            "name": "Node-RED Dashboard",
+            "hideToolbar": "false",
+            "allowSwipe": "false",
+            "lockMenu": "false",
+            "allowTempTheme": "true",
+            "dateFormat": "DD/MM/YYYY",
+            "sizes": {
+                "sx": 48,
+                "sy": 48,
+                "gx": 6,
+                "gy": 6,
+                "cx": 6,
+                "cy": 6,
+                "px": 0,
+                "py": 0
+            }
+        }
+    },
+    {
+        "id": "mqtt_in_vitals",
+        "type": "mqtt in",
+        "z": "201ba246199d1dcd",
+        "name": "Patient Vitals",
+        "topic": "smarthealth/patient/001/vitals",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "hivemq_config",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 200,
+        "wires": [
+            [
+                "json_parser"
+            ]
+        ]
+    },
+    {
+        "id": "json_parser",
+        "type": "json",
+        "z": "201ba246199d1dcd",
+        "name": "Parse JSON",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 330,
+        "y": 200,
+        "wires": [
+            [
+                "alert_fn"
+            ]
+        ]
+    },
+    {
+        "id": "alert_fn",
+        "type": "function",
+        "z": "201ba246199d1dcd",
+        "name": "Alert Logic",
+        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\n\nvar alert = '';\nif (hr > 100)  alert += '⚠ HIGH HEART RATE: ' + hr + ' bpm  ';\nif (hr < 50)   alert += '⚠ LOW HEART RATE: '  + hr + ' bpm  ';\nif (spo2 < 94) alert += '🚨 CRITICAL SpO2: '   + spo2 + '%  ';\nif (temp > 38) alert += '⚠ FEVER: '            + temp + '°C  ';\n\nmsg.alert = alert || '✓ All vitals normal';\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 200,
+        "wires": [
+            [
+                "gauge_hr",
+                "gauge_spo2",
+                "gauge_temp",
+                "chart_vitals",
+                "text_alert",
+                "notif_critical"
+            ]
+        ]
+    },
+    {
+        "id": "gauge_hr",
+        "type": "ui_gauge",
+        "z": "201ba246199d1dcd",
+        "name": "Heart Rate",
+        "group": "smart_health_group_gauges",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Heart Rate",
+        "label": "bpm",
+        "format": "{{value}} bpm",
+        "min": 40,
+        "max": 160,
+        "colors": [
+            "#ca3838",
+            "#33cc33",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": 50,
+        "seg2": 60,
+        "className": "",
+        "x": 770,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "gauge_spo2",
+        "type": "ui_gauge",
+        "z": "201ba246199d1dcd",
+        "name": "SpO2",
+        "group": "smart_health_group_gauges",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "SpO2",
+        "label": "%",
+        "format": "{{value}} %",
+        "min": 80,
+        "max": 100,
+        "colors": [
+            "#ca3838",
+            "#e6e600",
+            "#33cc33"
+        ],
+        "seg1": 90,
+        "seg2": 95,
+        "className": "",
+        "x": 760,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "gauge_temp",
+        "type": "ui_gauge",
+        "z": "201ba246199d1dcd",
+        "name": "Temperature",
+        "group": "smart_health_group_gauges",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Temperature",
+        "label": "°C",
+        "format": "{{value}} °C",
+        "min": 35,
+        "max": 41,
+        "colors": [
+            "#597bd5",
+            "#33cc33",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": 36,
+        "seg2": 37,
+        "className": "",
+        "x": 780,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "chart_vitals",
+        "type": "ui_chart",
+        "z": "201ba246199d1dcd",
+        "name": "Vitals History",
+        "group": "smart_health_group_chart",
+        "order": 1,
+        "width": 12,
+        "height": 6,
+        "label": "Vitals History",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Waiting for data…",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": 30,
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#ff6384",
+            "#36a2eb",
+            "#ff9f40"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 790,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "text_alert",
+        "type": "ui_text",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_alerts",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Patient Status",
+        "label": "Patient Status",
+        "format": "{{msg.alert}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 790,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "notif_critical",
+        "type": "ui_toast",
+        "z": "201ba246199d1dcd",
+        "position": "top right",
+        "displayTime": "5",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "Critical Alert Toast",
+        "x": 800,
+        "y": 380,
+        "wires": []
+    }
+]
