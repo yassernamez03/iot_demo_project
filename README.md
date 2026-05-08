@@ -33,19 +33,57 @@ Real-time patient vital-sign monitoring using MQTT, Python, and Node-RED.
 
 ---
 
-## Quick Start
+## Setup & Quick Start
+
+Follow these steps in order before running the project for the first time.
+
+### Step 1 — Install Python dependencies
 
 ```bash
-# 1. Install everything
-# Linux / macOS:
-bash setup.sh
-# Windows:
-setup.bat
+pip install -r requirements.txt
+```
 
-# 2. Start Node-RED (Terminal 1)
+### Step 2 — Install Node-RED globally
+
+```bash
+npm install -g --unsafe-perm node-red
+```
+
+### Step 3 — Install the Node-RED Dashboard plugin
+
+```bash
+# Linux / macOS
+cd ~/.node-red
+npm install node-red-dashboard
+
+# Windows (Command Prompt)
+cd %USERPROFILE%\.node-red
+npm install node-red-dashboard
+```
+
+### Step 4 — Import the flow
+
+Copy `flows.json` into your Node-RED user directory:
+
+```bash
+# Linux / macOS
+cp flows.json ~/.node-red/flows.json
+
+# Windows (Command Prompt)
+copy /Y flows.json %USERPROFILE%\.node-red\flows.json
+```
+
+Or import it manually via the UI — see **Manual Flow Import** below.
+
+### Step 5 — Start Node-RED (Terminal 1)
+
+```bash
 node-red
+```
 
-# 3. Start the simulator (Terminal 2)
+### Step 6 — Start the simulator (Terminal 2)
+
+```bash
 python simulator.py
 ```
 
@@ -76,14 +114,12 @@ Press `Ctrl+C` to stop, then restart normally with `python simulator.py`.
 ├── simulator.py        # Python MQTT vital-sign publisher
 ├── flows.json          # Node-RED flow (import via Menu → Import)
 ├── requirements.txt    # Python dependencies
-├── setup.sh            # Automated setup (Linux / macOS)
-├── setup.bat           # Automated setup (Windows)
 └── README.md           # This file
 ```
 
 ---
 
-## Manual Flow Import (if setup script skipped it)
+## Manual Flow Import (if you skipped Step 4)
 
 1. Open Node-RED at `http://127.0.0.1:1880`
 2. Click the **☰ Menu** → **Import** → **Clipboard**
