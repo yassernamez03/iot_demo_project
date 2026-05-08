@@ -2,9 +2,9 @@
     {
         "id": "201ba246199d1dcd",
         "type": "tab",
-        "label": "Recovered Nodes",
+        "label": "Smart Health Monitor",
         "disabled": false,
-        "info": "The nodes on this flow were missing a valid flow id when they were imported. They have been added to this flow so you can either restore or delete them.",
+        "info": "",
         "env": []
     },
     {
@@ -204,8 +204,8 @@
         "type": "function",
         "z": "201ba246199d1dcd",
         "name": "Alert Logic",
-        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\n\nvar alert = '';\nif (hr > 100)  alert += '⚠ HIGH HEART RATE: ' + hr + ' bpm  ';\nif (hr < 50)   alert += '⚠ LOW HEART RATE: '  + hr + ' bpm  ';\nif (spo2 < 94) alert += '🚨 CRITICAL SpO2: '   + spo2 + '%  ';\nif (temp > 38) alert += '⚠ FEVER: '            + temp + '°C  ';\n\nmsg.alert = alert || '✓ All vitals normal';\nreturn msg;",
-        "outputs": 1,
+        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\nvar ts   = msg.payload.timestamp || new Date().toISOString();\nvar pid  = msg.payload.patient_id || 'P-001';\nvar seq  = msg.payload.sequence || 0;\n\nvar alert = '';\nvar severity = 'normal';\nif (hr > 100)  { alert += '\u26a0 HIGH HEART RATE: ' + hr + ' bpm  '; severity = 'warning'; }\nif (hr < 50)   { alert += '\u26a0 LOW HEART RATE: '  + hr + ' bpm  '; severity = 'warning'; }\nif (spo2 < 94) { alert += '\ud83d\udea8 CRITICAL SpO2: '   + spo2 + '%  '; severity = 'critical'; }\nif (temp > 38) { alert += '\u26a0 FEVER: '            + temp + '\u00b0C  '; severity = 'warning'; }\n\nmsg.alert = alert || '\u2713 All vitals normal';\nmsg.severity = severity;\nmsg.timestamp = ts;\nmsg.payload = {hr: hr, spo2: spo2, temp: temp, ts: ts, patient_id: pid, sequence: seq};\n\nreturn [\n    {payload: hr},\n    {payload: spo2},\n    {payload: temp},\n    msg\n];",
+        "outputs": 4,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -214,12 +214,19 @@
         "y": 200,
         "wires": [
             [
-                "gauge_hr",
-                "gauge_spo2",
-                "gauge_temp",
-                "chart_vitals",
-                "text_alert",
-                "notif_critical"
+                "gauge_hr"
+            ],
+            [
+                "gauge_spo2"
+            ],
+            [
+                "gauge_temp"
+            ],
+            [
+                "patient_info",
+                "chart_splitter",
+                "alert_banner",
+                "notif_filter"
             ]
         ]
     },
@@ -230,8 +237,8 @@
         "name": "Heart Rate",
         "group": "smart_health_group_gauges",
         "order": 1,
-        "width": 0,
-        "height": 0,
+        "width": 2,
+        "height": 2,
         "gtype": "gage",
         "title": "Heart Rate",
         "label": "bpm",
@@ -241,11 +248,10 @@
         "colors": [
             "#ca3838",
             "#33cc33",
-            "#e6e600",
             "#ca3838"
         ],
         "seg1": 50,
-        "seg2": 60,
+        "seg2": 100,
         "className": "",
         "x": 770,
         "y": 100,
@@ -258,8 +264,8 @@
         "name": "SpO2",
         "group": "smart_health_group_gauges",
         "order": 2,
-        "width": 0,
-        "height": 0,
+        "width": 2,
+        "height": 2,
         "gtype": "gage",
         "title": "SpO2",
         "label": "%",
@@ -285,22 +291,21 @@
         "name": "Temperature",
         "group": "smart_health_group_gauges",
         "order": 3,
-        "width": 0,
-        "height": 0,
+        "width": 2,
+        "height": 2,
         "gtype": "gage",
         "title": "Temperature",
-        "label": "°C",
-        "format": "{{value}} °C",
+        "label": "\u00b0C",
+        "format": "{{value}} \u00b0C",
         "min": 35,
         "max": 41,
         "colors": [
             "#597bd5",
             "#33cc33",
-            "#e6e600",
             "#ca3838"
         ],
         "seg1": 36,
-        "seg2": 37,
+        "seg2": 37.5,
         "className": "",
         "x": 770,
         "y": 220,
@@ -320,7 +325,7 @@
         "legend": "true",
         "xformat": "HH:mm:ss",
         "interpolate": "linear",
-        "nodata": "Waiting for data…",
+        "nodata": "Waiting for data\u2026",
         "dot": false,
         "ymin": "",
         "ymax": "",
@@ -345,23 +350,6 @@
         ]
     },
     {
-        "id": "text_alert",
-        "type": "ui_text",
-        "z": "201ba246199d1dcd",
-        "group": "smart_health_group_alerts",
-        "order": 1,
-        "width": 0,
-        "height": 0,
-        "name": "Patient Status",
-        "label": "Patient Status",
-        "format": "{{msg.alert}}",
-        "layout": "row-spread",
-        "className": "",
-        "x": 800,
-        "y": 340,
-        "wires": []
-    },
-    {
         "id": "notif_critical",
         "type": "ui_toast",
         "z": "201ba246199d1dcd",
@@ -374,10 +362,111 @@
         "cancel": "",
         "raw": false,
         "className": "",
-        "topic": "",
+        "topic": "\ud83d\udea8 Patient Alert",
         "name": "Critical Alert Toast",
-        "x": 810,
-        "y": 420,
+        "x": 900,
+        "y": 440,
         "wires": []
+    },
+    {
+        "id": "patient_info",
+        "type": "ui_text",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_gauges",
+        "order": 0,
+        "width": 6,
+        "height": 1,
+        "name": "Patient Info",
+        "label": "Patient",
+        "format": "{{msg.payload.patient_id}}  |  Seq #{{msg.payload.sequence}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 790,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "chart_splitter",
+        "type": "function",
+        "z": "201ba246199d1dcd",
+        "name": "Split Chart Data",
+        "func": "var p = msg.payload;\nreturn [\n    {topic: 'Heart Rate', payload: p.hr},\n    {topic: 'SpO2', payload: p.spo2},\n    {topic: 'Temperature', payload: p.temp}\n];",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 650,
+        "y": 320,
+        "wires": [
+            [
+                "chart_vitals"
+            ]
+        ]
+    },
+    {
+        "id": "alert_banner",
+        "type": "ui_template",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_alerts",
+        "name": "Alert Banner",
+        "order": 1,
+        "width": 6,
+        "height": 2,
+        "format": "<div ng-style=\"{'background-color': msg.severity === 'critical' ? '#d32f2f' : msg.severity === 'warning' ? '#f57c00' : '#388e3c', 'color': 'white', 'padding': '16px', 'border-radius': '8px', 'text-align': 'center', 'font-size': '1.15em', 'font-weight': 'bold', 'box-shadow': '0 2px 6px rgba(0,0,0,0.25)', 'transition': 'all 0.3s ease'}\">\n  {{msg.alert}}\n</div>\n<div style=\"text-align:center; margin-top:10px; font-size:0.9em; color:#555; font-family:monospace\">\n  \ud83d\udd50 {{msg.timestamp}}\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 850,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "notif_filter",
+        "type": "switch",
+        "z": "201ba246199d1dcd",
+        "name": "Filter Alerts",
+        "property": "severity",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "neq",
+                "v": "normal",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 650,
+        "y": 440,
+        "wires": [
+            [
+                "notif_prep"
+            ]
+        ]
+    },
+    {
+        "id": "notif_prep",
+        "type": "function",
+        "z": "201ba246199d1dcd",
+        "name": "Prep Toast",
+        "func": "msg.payload = msg.alert;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 440,
+        "wires": [
+            [
+                "notif_critical"
+            ]
+        ]
     }
 ]

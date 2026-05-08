@@ -1,18 +1,10 @@
 [
     {
-        "id": "201ba246199d1dcd",
+        "id": "smart_health_flow_tab",
         "type": "tab",
-        "label": "Recovered Nodes",
+        "label": "Smart Health Flow",
         "disabled": false,
-        "info": "The nodes on this flow were missing a valid flow id when they were imported. They have been added to this flow so you can either restore or delete them.",
-        "env": []
-    },
-    {
-        "id": "8f260aa960311a51",
-        "type": "tab",
-        "label": "Flow 1",
-        "disabled": false,
-        "info": "",
+        "info": "Patient monitoring system with MQTT input, alerts, and dashboard.",
         "env": []
     },
     {
@@ -20,7 +12,8 @@
         "type": "ui_tab",
         "name": "Patient Monitor",
         "icon": "fa-heartbeat",
-        "order": 1
+        "order": 1,
+        "z": "smart_health_flow_tab"
     },
     {
         "id": "smart_health_group_gauges",
@@ -29,7 +22,8 @@
         "tab": "smart_health_tab",
         "order": 1,
         "disp": true,
-        "width": "6"
+        "width": "6",
+        "z": "smart_health_flow_tab"
     },
     {
         "id": "smart_health_group_chart",
@@ -38,7 +32,8 @@
         "tab": "smart_health_tab",
         "order": 2,
         "disp": true,
-        "width": "12"
+        "width": "12",
+        "z": "smart_health_flow_tab"
     },
     {
         "id": "smart_health_group_alerts",
@@ -47,7 +42,8 @@
         "tab": "smart_health_tab",
         "order": 3,
         "disp": true,
-        "width": "6"
+        "width": "6",
+        "z": "smart_health_flow_tab"
     },
     {
         "id": "hivemq_config",
@@ -160,12 +156,13 @@
                 "px": 0,
                 "py": 0
             }
-        }
+        },
+        "z": "smart_health_flow_tab"
     },
     {
         "id": "mqtt_in_vitals",
         "type": "mqtt in",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "name": "Patient Vitals",
         "topic": "smarthealth/patient/001/vitals",
         "qos": "1",
@@ -177,56 +174,60 @@
         "inputs": 0,
         "x": 130,
         "y": 200,
-        "wires": [
-            [
-                "json_parser"
-            ]
-        ]
+        "wires": [["json_parser"]]
     },
     {
         "id": "json_parser",
         "type": "json",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "name": "Parse JSON",
         "property": "payload",
         "action": "obj",
         "pretty": false,
         "x": 330,
         "y": 200,
-        "wires": [
-            [
-                "alert_fn"
-            ]
-        ]
+        "wires": [["alert_fn"]]
     },
     {
         "id": "alert_fn",
         "type": "function",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "name": "Alert Logic",
         "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\n\nvar alert = '';\nif (hr > 100)  alert += '⚠ HIGH HEART RATE: ' + hr + ' bpm  ';\nif (hr < 50)   alert += '⚠ LOW HEART RATE: '  + hr + ' bpm  ';\nif (spo2 < 94) alert += '🚨 CRITICAL SpO2: '   + spo2 + '%  ';\nif (temp > 38) alert += '⚠ FEVER: '            + temp + '°C  ';\n\nmsg.alert = alert || '✓ All vitals normal';\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
         "x": 530,
         "y": 200,
         "wires": [
-            [
-                "gauge_hr",
-                "gauge_spo2",
-                "gauge_temp",
-                "chart_vitals",
-                "text_alert",
-                "notif_critical"
-            ]
+            ["gauge_hr", "gauge_spo2", "gauge_temp", "format_chart_data", "text_alert", "critical_filter"]
         ]
+    },
+    {
+        "id": "format_chart_data",
+        "type": "function",
+        "z": "smart_health_flow_tab",
+        "name": "Format Chart Data",
+        "func": "// Transform vitals into multi‑series format for ui_chart\nmsg.payload = [\n    { series: \"Heart Rate (bpm)\", value: msg.payload.heart_rate },\n    { series: \"SpO₂ (%)\",        value: msg.payload.spo2 },\n    { series: \"Temperature (°C)\", value: msg.payload.temperature }\n];\nreturn msg;",
+        "outputs": 1,
+        "x": 650,
+        "y": 280,
+        "wires": [["chart_vitals"]]
+    },
+    {
+        "id": "critical_filter",
+        "type": "function",
+        "z": "smart_health_flow_tab",
+        "name": "Critical Filter",
+        "func": "// Only show toast for life‑threatening events\nvar hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\n\nif (spo2 < 94 || hr > 110) {\n    // Optionally customise the toast message\n    msg.payload = msg.alert;\n    return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "x": 650,
+        "y": 420,
+        "wires": [["notif_critical"]]
     },
     {
         "id": "gauge_hr",
         "type": "ui_gauge",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "name": "Heart Rate",
         "group": "smart_health_group_gauges",
         "order": 1,
@@ -238,23 +239,18 @@
         "format": "{{value}} bpm",
         "min": 40,
         "max": 160,
-        "colors": [
-            "#ca3838",
-            "#33cc33",
-            "#e6e600",
-            "#ca3838"
-        ],
+        "colors": ["#ca3838", "#33cc33", "#e6e600", "#ca3838"],
         "seg1": 50,
         "seg2": 60,
         "className": "",
         "x": 770,
-        "y": 80,
+        "y": 100,
         "wires": []
     },
     {
         "id": "gauge_spo2",
         "type": "ui_gauge",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "name": "SpO2",
         "group": "smart_health_group_gauges",
         "order": 2,
@@ -266,22 +262,18 @@
         "format": "{{value}} %",
         "min": 80,
         "max": 100,
-        "colors": [
-            "#ca3838",
-            "#e6e600",
-            "#33cc33"
-        ],
+        "colors": ["#ca3838", "#e6e600", "#33cc33"],
         "seg1": 90,
         "seg2": 95,
         "className": "",
-        "x": 760,
-        "y": 140,
+        "x": 750,
+        "y": 160,
         "wires": []
     },
     {
         "id": "gauge_temp",
         "type": "ui_gauge",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "name": "Temperature",
         "group": "smart_health_group_gauges",
         "order": 3,
@@ -293,23 +285,18 @@
         "format": "{{value}} °C",
         "min": 35,
         "max": 41,
-        "colors": [
-            "#597bd5",
-            "#33cc33",
-            "#e6e600",
-            "#ca3838"
-        ],
+        "colors": ["#597bd5", "#33cc33", "#e6e600", "#ca3838"],
         "seg1": 36,
         "seg2": 37,
         "className": "",
-        "x": 780,
-        "y": 200,
+        "x": 770,
+        "y": 220,
         "wires": []
     },
     {
         "id": "chart_vitals",
         "type": "ui_chart",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "name": "Vitals History",
         "group": "smart_health_group_chart",
         "order": 1,
@@ -330,24 +317,18 @@
         "cutout": 0,
         "useOneColor": false,
         "useUTC": false,
-        "colors": [
-            "#ff6384",
-            "#36a2eb",
-            "#ff9f40"
-        ],
+        "colors": ["#ff6384", "#36a2eb", "#ff9f40"],
         "outputs": 1,
         "useDifferentColor": false,
         "className": "",
-        "x": 790,
-        "y": 260,
-        "wires": [
-            []
-        ]
+        "x": 850,
+        "y": 280,
+        "wires": [[]]
     },
     {
         "id": "text_alert",
         "type": "ui_text",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "group": "smart_health_group_alerts",
         "order": 1,
         "width": 0,
@@ -357,14 +338,14 @@
         "format": "{{msg.alert}}",
         "layout": "row-spread",
         "className": "",
-        "x": 790,
-        "y": 320,
+        "x": 800,
+        "y": 340,
         "wires": []
     },
     {
         "id": "notif_critical",
         "type": "ui_toast",
-        "z": "201ba246199d1dcd",
+        "z": "smart_health_flow_tab",
         "position": "top right",
         "displayTime": "5",
         "highlight": "",
@@ -376,8 +357,8 @@
         "className": "",
         "topic": "",
         "name": "Critical Alert Toast",
-        "x": 800,
-        "y": 380,
+        "x": 810,
+        "y": 480,
         "wires": []
     }
 ]
