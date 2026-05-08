@@ -121,7 +121,6 @@
         }
     },
 
-   
     {
         "id": "mqtt_in_vitals",
         "type": "mqtt in",
@@ -140,7 +139,6 @@
         "wires": [["json_parser"]]
     },
 
-   
     {
         "id": "mqtt_in_alerts",
         "type": "mqtt in",
@@ -155,9 +153,10 @@
         "rh": 0,
         "inputs": 0,
         "x": 130,
-        "y": 500,
+        "y": 560,
         "wires": [["alert_json_parser"]]
     },
+
     {
         "id": "alert_json_parser",
         "type": "json",
@@ -167,7 +166,7 @@
         "action": "obj",
         "pretty": false,
         "x": 340,
-        "y": 500,
+        "y": 560,
         "wires": [["alert_log_fn"]]
     },
     {
@@ -182,7 +181,7 @@
         "finalize": "",
         "libs": [],
         "x": 550,
-        "y": 500,
+        "y": 560,
         "wires": [["alert_log_display"]]
     },
     {
@@ -191,7 +190,7 @@
         "z": "201ba246199d1dcd",
         "group": "smart_health_group_alerts",
         "name": "Alert Log",
-        "order": 2,
+        "order": 3,
         "width": 6,
         "height": 4,
         "format": "<div style=\"font-family:monospace; font-size:0.85em; color:#b71c1c; max-height:160px; overflow-y:auto; padding:8px; background:#fff8f8; border:1px solid #ffcdd2; border-radius:6px;\">\n  <strong>🗒 Recent Alerts</strong><br/>\n  <span ng-bind-html=\"msg.payload\"></span>\n</div>",
@@ -201,11 +200,10 @@
         "templateScope": "local",
         "className": "",
         "x": 780,
-        "y": 500,
+        "y": 560,
         "wires": [[]]
     },
 
-   
     {
         "id": "json_parser",
         "type": "json",
@@ -218,14 +216,12 @@
         "y": 200,
         "wires": [["alert_fn"]]
     },
-
-   
     {
         "id": "alert_fn",
         "type": "function",
         "z": "201ba246199d1dcd",
         "name": "Alert Logic",
-        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\nvar ts   = msg.payload.timestamp || new Date().toISOString();\nvar pid  = msg.payload.patient_id || 'P-001';\nvar seq  = msg.payload.sequence || 0;\n\nvar alert = '';\nvar severity = 'normal';\nif (hr > 100)  { alert += '⚠ HIGH HEART RATE: ' + hr + ' bpm  '; severity = 'warning'; }\nif (hr < 50)   { alert += '⚠ LOW HEART RATE: '  + hr + ' bpm  '; severity = 'warning'; }\nif (spo2 < 94) { alert += '🚨 CRITICAL SpO2: '   + spo2 + '%  '; severity = 'critical'; }\nif (temp > 38) { alert += '⚠ FEVER: '            + temp + '°C  '; severity = 'warning'; }\n\nvar alertText = alert || '✓ All vitals normal';\nvar bgColor   = severity === 'critical' ? '#d32f2f' : severity === 'warning' ? '#f57c00' : '#388e3c';\n\n/* Pass everything the banner needs inside payload so the template\n   can always access it via msg.payload (works reliably in all\n   Node-RED dashboard versions). */\nvar bannerPayload = {\n    hr: hr, spo2: spo2, temp: temp, ts: ts,\n    patient_id: pid, sequence: seq,\n    alert: alertText, severity: severity, bgColor: bgColor\n};\n\nmsg.alert    = alertText;\nmsg.severity = severity;\nmsg.timestamp = ts;\nmsg.payload  = bannerPayload;\n\nreturn [\n    {payload: hr},\n    {payload: spo2},\n    {payload: temp},\n    msg\n];",
+        "func": "var hr   = msg.payload.heart_rate;\nvar spo2 = msg.payload.spo2;\nvar temp = msg.payload.temperature;\nvar ts   = msg.payload.timestamp || new Date().toISOString();\nvar pid  = msg.payload.patient_id || 'P-001';\nvar seq  = msg.payload.sequence || 0;\n\nvar alert = '';\nvar severity = 'normal';\nif (hr > 100)  { alert += '⚠ HIGH HEART RATE: ' + hr + ' bpm  '; severity = 'warning'; }\nif (hr < 50)   { alert += '⚠ LOW HEART RATE: '  + hr + ' bpm  '; severity = 'warning'; }\nif (spo2 < 94) { alert += '🚨 CRITICAL SpO2: '   + spo2 + '%  '; severity = 'critical'; }\nif (temp > 38) { alert += '⚠ FEVER: '            + temp + '°C  '; severity = 'warning'; }\n\nvar alertText = alert || '✓ All vitals normal';\nvar bgColor   = severity === 'critical' ? '#d32f2f' : severity === 'warning' ? '#f57c00' : '#388e3c';\n\nvar bannerPayload = {\n    hr: hr, spo2: spo2, temp: temp, ts: ts,\n    patient_id: pid, sequence: seq,\n    alert: alertText, severity: severity, bgColor: bgColor\n};\n\nmsg.alert     = alertText;\nmsg.severity  = severity;\nmsg.timestamp = ts;\nmsg.payload   = bannerPayload;\n\nreturn [\n    {payload: hr},\n    {payload: spo2},\n    {payload: temp},\n    msg\n];",
         "outputs": 4,
         "noerr": 0,
         "initialize": "",
@@ -241,7 +237,6 @@
         ]
     },
 
-   
     {
         "id": "gauge_hr",
         "type": "ui_gauge",
@@ -312,7 +307,6 @@
         "wires": []
     },
 
-   
     {
         "id": "patient_info",
         "type": "ui_template",
@@ -333,7 +327,21 @@
         "wires": [[]]
     },
 
-   
+    {
+        "id": "chart_splitter",
+        "type": "function",
+        "z": "201ba246199d1dcd",
+        "name": "Split Chart Data",
+        "func": "var p = msg.payload;\nreturn [[\n    {topic: 'Heart Rate', payload: p.hr},\n    {topic: 'SpO2',       payload: p.spo2},\n    {topic: 'Temperature',payload: p.temp}\n]];",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 650,
+        "y": 320,
+        "wires": [["chart_vitals"]]
+    },
     {
         "id": "chart_vitals",
         "type": "ui_chart",
@@ -367,24 +375,6 @@
         "wires": [[]]
     },
 
-   
-    {
-        "id": "chart_splitter",
-        "type": "function",
-        "z": "201ba246199d1dcd",
-        "name": "Split Chart Data",
-        "func": "var p = msg.payload;\n/* Wrapping in an outer array tells Node-RED to send all three\n   messages on output 1 sequentially — without this only the\n   first element was ever delivered (the original bug). */\nreturn [[\n    {topic: 'Heart Rate', payload: p.hr},\n    {topic: 'SpO2',       payload: p.spo2},\n    {topic: 'Temperature',payload: p.temp}\n]];",
-        "outputs": 1,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 650,
-        "y": 320,
-        "wires": [["chart_vitals"]]
-    },
-
-   
     {
         "id": "alert_banner",
         "type": "ui_template",
@@ -405,7 +395,6 @@
         "wires": [[]]
     },
 
-   
     {
         "id": "notif_filter",
         "type": "switch",
@@ -417,42 +406,141 @@
         "checkall": "true",
         "repair": false,
         "outputs": 1,
-        "x": 650,
-        "y": 440,
-        "wires": [["notif_prep"]]
+        "x": 430,
+        "y": 460,
+        "wires": [["notif_prep_enhanced"]]
     },
+
     {
-        "id": "notif_prep",
+        "id": "notif_prep_enhanced",
         "type": "function",
         "z": "201ba246199d1dcd",
-        "name": "Prep Toast",
-        "func": "msg.payload = msg.alert;\nreturn msg;",
+        "name": "Rate Limit & Enrich",
+        "func": "/* ── Rate limiting ─────────────────────────────────────\n   Critical : fire at most once every 8 s\n   Warning  : fire at most once every 20 s\n   This prevents toast spam when vitals stay out-of-range.\n──────────────────────────────────────────────────────── */\nvar severity = msg.severity;\nvar now      = Date.now();\nvar cooldown = severity === 'critical' ? 8000 : 20000;\nvar key      = 'lastAlert_' + severity;\nvar lastFired = flow.get(key) || 0;\n\nif (now - lastFired < cooldown) {\n    return null;   // still within cooldown — suppress\n}\nflow.set(key, now);\n\n/* ── Alert counter ────────────────────────────────────── */\nvar count = (flow.get('alertCount') || 0) + 1;\nflow.set('alertCount', count);\nmsg.alertCount = count;\n\n/* ── Enrich payload ───────────────────────────────────── */\nvar p    = msg.payload;\nvar icon = severity === 'critical' ? '🚨' : '⚠️';\n\n/* Build a readable multi-line toast body */\nvar vitals = 'HR: ' + p.hr + ' bpm  |  SpO2: ' + p.spo2 + '%  |  Temp: ' + p.temp + '°C';\nmsg.payload      = icon + ' ' + msg.alert + '\\n' + vitals + '\\n👤 ' + p.patient_id + '  🕐 ' + p.ts;\nmsg.topic        = severity === 'critical' ? '🚨 CRITICAL ALERT' : '⚠️ Patient Warning';\n\n/* Keep severity on msg for the downstream switch */\nmsg.severity     = severity;\nmsg.vitals       = vitals;\nmsg.alertCount   = count;\n\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 770,
-        "y": 440,
-        "wires": [["notif_critical"]]
+        "x": 630,
+        "y": 460,
+        "wires": [["severity_split"]]
     },
+
     {
-        "id": "notif_critical",
+        "id": "severity_split",
+        "type": "switch",
+        "z": "201ba246199d1dcd",
+        "name": "Critical vs Warning",
+        "property": "severity",
+        "propertyType": "msg",
+        "rules": [
+            { "t": "eq", "v": "critical", "vt": "str" },
+            { "t": "eq", "v": "warning",  "vt": "str" }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 860,
+        "y": 460,
+        "wires": [
+            ["toast_critical", "audio_alert",  "alert_counter_fn"],
+            ["toast_warning",                   "alert_counter_fn"]
+        ]
+    },
+
+    {
+        "id": "toast_critical",
         "type": "ui_toast",
         "z": "201ba246199d1dcd",
         "position": "top right",
-        "displayTime": "5",
-        "highlight": "",
+        "displayTime": "8",
+        "highlight": "#d32f2f",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "Acknowledge",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "🚨 CRITICAL ALERT",
+        "name": "Toast — Critical",
+        "x": 1100,
+        "y": 420,
+        "wires": []
+    },
+
+    {
+        "id": "toast_warning",
+        "type": "ui_toast",
+        "z": "201ba246199d1dcd",
+        "position": "bottom right",
+        "displayTime": "4",
+        "highlight": "#f57c00",
         "sendall": true,
         "outputs": 0,
         "ok": "OK",
         "cancel": "",
         "raw": false,
         "className": "",
-        "topic": "🚨 Patient Alert",
-        "name": "Critical Alert Toast",
-        "x": 900,
-        "y": 440,
+        "topic": "⚠️ Patient Warning",
+        "name": "Toast — Warning",
+        "x": 1100,
+        "y": 480,
         "wires": []
+    },
+
+    {
+        "id": "audio_alert",
+        "type": "ui_template",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_alerts",
+        "name": "Audio Alert",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "format": "<div ng-init=\"init()\" style=\"display:none\">\n  <span ng-bind=\"msg.payload\"></span>\n</div>\n<script>\n(function() {\n  /* Plays three short 880 Hz beeps using the Web Audio API.\n     Runs each time a new critical msg arrives.              */\n  var scope = $scope;\n  scope.init = function() {};\n\n  scope.$watch('msg', function(msg) {\n    if (!msg || !msg.payload) return;\n    try {\n      var ctx  = new (window.AudioContext || window.webkitAudioContext)();\n      var t    = ctx.currentTime;\n      var beep = function(start) {\n        var o = ctx.createOscillator();\n        var g = ctx.createGain();\n        o.connect(g);\n        g.connect(ctx.destination);\n        o.frequency.value = 880;\n        o.type = 'sine';\n        g.gain.setValueAtTime(0.6, start);\n        g.gain.exponentialRampToValueAtTime(0.001, start + 0.18);\n        o.start(start);\n        o.stop(start + 0.18);\n      };\n      beep(t);\n      beep(t + 0.25);\n      beep(t + 0.50);\n    } catch(e) { /* AudioContext blocked before user gesture */ }\n  });\n})();\n</script>",
+        "storeOutMessages": false,
+        "fwdInMessages": true,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 1100,
+        "y": 540,
+        "wires": [[]]
+    },
+
+    {
+        "id": "alert_counter_fn",
+        "type": "function",
+        "z": "201ba246199d1dcd",
+        "name": "Format Counter",
+        "func": "/* Pass the running count and last alert text to the badge */\nmsg.payload = {\n    count:    msg.alertCount,\n    last:     msg.alert,\n    severity: msg.severity,\n    ts:       msg.vitals\n};\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 870,
+        "y": 600,
+        "wires": [["alert_counter_display"]]
+    },
+    {
+        "id": "alert_counter_display",
+        "type": "ui_template",
+        "z": "201ba246199d1dcd",
+        "group": "smart_health_group_alerts",
+        "name": "Alert Counter Badge",
+        "order": 4,
+        "width": 6,
+        "height": 2,
+        "format": "<div style=\"display:flex; align-items:center; gap:12px; padding:10px 14px; background:#fff3e0; border:1px solid #ffcc80; border-radius:8px;\">\n  <div ng-style=\"{'background': msg.payload.severity === 'critical' ? '#d32f2f' : '#f57c00'}\" style=\"color:white; font-size:1.6em; font-weight:bold; min-width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 4px rgba(0,0,0,0.2);\">\n    {{msg.payload.count}}\n  </div>\n  <div style=\"font-size:0.82em; color:#555; font-family:monospace; line-height:1.5em;\">\n    <strong>Total alerts this session</strong><br/>\n    {{msg.payload.last}}<br/>\n    <span style=\"color:#888;\">{{msg.payload.ts}}</span>\n  </div>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1090,
+        "y": 600,
+        "wires": [[]]
     }
 ]
